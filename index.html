@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>六(1)班数字画像系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --accent-color: #FF9800;
+            --light-color: #E8F5E9;
+            --dark-color: #2E7D32;
+            --warning-color: #F44336;
+            --success-color: #4CAF50;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* 侧边栏样式 */
+        .sidebar {
+            width: 220px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px 0;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+        
+        .logo {
+            text-align: center;
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+        
+        .logo h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+        
+        .logo p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        
+        .nav-links {
+            list-style: none;
+            padding: 0 15px;
+        }
+        
+        .nav-links li {
+            margin-bottom: 10px;
+        }
+        
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-links a:hover, .nav-links a.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+        
+        .nav-links i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        
+        /* 主内容区样式 */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f5f9ff;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .header h2 {
+            color: var(--dark-color);
+            font-weight: 600;
+        }
+        
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 卡片样式 */
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-left: 5px solid var(--primary-color);
+        }
+        
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .card-title {
+            font-size: 1.3rem;
+            color: var(--dark-color);
+            font-weight: 600;
+        }
+        
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        /* 评分滑块 */
+        .rating-container {
+            margin-top: 10px;
+        }
+        
+        .rating-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .rating-value {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .rating-slider {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            background: #e0e0e0;
+            border-radius: 5px;
+            outline: none;
+        }
+        
+        .rating-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .rating-slider::-webkit-slider-thumb:hover {
+            background: var(--accent-color);
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            background-color: #3d8b40;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #0b7dda;
+        }
+        
+        .btn-block {
+            display: block;
+            width: 100%;
+        }
+        
+        /* 图表容器 */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+        
+        /* 学生卡片网格 */
+        .student-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .student-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .student-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .student-header {
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            display: flex;
+            align-items: center;
+        }
+        
+        .student-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-right: 15px;
+        }
+        
+        .student-info h3 {
+            margin-bottom: 5px;
+            font-size: 1.2rem;
+        }
+        
+        .student-info p {
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+        
+        .student-stats {
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: #777;
+            margin-top: 5px;
+        }
+        
+        /* 筛选控件 */
+        .filter-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-select {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: white;
+            min-width: 150px;
+        }
+        
+        /* 批量添加样式 */
+        .batch-add {
+            background-color: #e8f5e9;
+            border-left: 5px solid var(--success-color);
+        }
+        
+        .batch-textarea {
+            min-height: 150px;
+            font-family: monospace;
+        }
+        
+        .batch-hint {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                padding: 10px 0;
+            }
+            
+            .nav-links {
+                display: flex;
+                overflow-x: auto;
+                padding: 0 10px;
+            }
+            
+            .nav-links li {
+                margin-bottom: 0;
+                margin-right: 10px;
+            }
+            
+            .nav-links a {
+                white-space: nowrap;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .student-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* 数据导出样式 */
+        .export-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        /* 空状态提示 */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #777;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #ddd;
+        }
+        
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .stat-card .number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .stat-card .label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        /* 小学风格装饰 */
+        .decoration {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            opacity: 0.1;
+            z-index: -1;
+        }
+        
+        .decoration-1 {
+            top: 10%;
+            left: 5%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="%234CAF50"/></svg>');
+        }
+        
+        .decoration-2 {
+            bottom: 10%;
+            right: 5%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><polygon points="50,10 90,90 10,90" fill="%232196F3"/></svg>');
+        }
+    </style>
+</head>
+<body>
+    <div class="decoration decoration-1"></div>
+    <div class="decoration decoration-2"></div>
+    
+    <div class="container">
+        <!-- 侧边导航 -->
+        <div class="sidebar">
+            <div class="logo">
+                <h1>六(1)班数字画像</h1>
+                <p>学生成长记录系统</p>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" class="nav-link active" data-page="overview"><i>👨‍🎓</i> 班级概览</a></li>
+                <li><a href="#" class="nav-link" data-page="add-students"><i>➕</i> 添加学生</a></li>
+                <li><a href="#" class="nav-link" data-page="evaluate"><i>📝</i> 评价学生</a></li>
+                <li><a href="#" class="nav-link" data-page="view-profile"><i>🔍</i> 查看画像</a></li>
+            </ul>
+        </div>
+        
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <div class="header">
+                <h2 id="page-title">六(1)班学生概览</h2>
+                <div class="export-options">
+                    <button class="btn btn-secondary" id="export-data">导出数据</button>
+                </div>
+            </div>
+            
+            <!-- 班级概览页面 -->
+            <div id="overview" class="page active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="number" id="total-students">0</div>
+                        <div class="label">班级总人数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number" id="evaluated-count">0</div>
+                        <div class="label">已评价人数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number" id="average-score">0</div>
+                        <div class="label">平均总分</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="number" id="top-score">0</div>
+                        <div class="label">最高总分</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">班级学生列表</h3>
+                        <div class="filter-controls">
+                            <select class="filter-select" id="sort-filter">
+                                <option value="name">按姓名排序</option>
+                                <option value="score">按总分排序</option>
+                                <option value="id">按学号排序</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="student-grid" id="student-grid">
+                        <!-- 学生卡片将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 添加学生页面 -->
+            <div id="add-students" class="page">
+                <div class="card batch-add">
+                    <div class="card-header">
+                        <h3 class="card-title">批量添加学生</h3>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="batch-names">学生姓名列表 (每行一个姓名)</label>
+                        <textarea class="form-control batch-textarea" id="batch-names" placeholder="请输入学生姓名，每行一个：
+张三
+李四
+王五
+..."></textarea>
+                        <div class="batch-hint">提示：系统会自动为每个学生分配学号 (如: S001, S002, ...)</div>
+                    </div>
+                    <button class="btn btn-block" id="batch-add-btn">批量添加学生</button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">单个添加学生</h3>
+                    </div>
+                    <form id="student-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="student-name">学生姓名</label>
+                                <input type="text" class="form-control" id="student-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="student-id">学号</label>
+                                <input type="text" class="form-control" id="student-id" readonly value="自动生成">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-block">添加学生</button>
+                    </form>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">已添加的学生</h3>
+                    </div>
+                    <div id="student-list" class="student-grid">
+                        <!-- 已添加的学生列表 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 评价学生页面 -->
+            <div id="evaluate" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">评价学生表现</h3>
+                        <select class="form-control" id="evaluate-student-select" style="width: auto;">
+                            <option value="">选择学生</option>
+                        </select>
+                    </div>
+                    
+                    <div id="evaluate-content" style="display: none;">
+                        <div class="form-group">
+                            <label class="form-label">学习态度</label>
+                            <div class="rating-container">
+                                <div class="rating-label">
+                                    <span>评分 (1-10分)</span>
+                                    <span class="rating-value" id="attitude-score">5</span>
+                                </div>
+                                <input type="range" class="rating-slider" id="attitude-rating" min="1" max="10" value="5">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">课堂参与</label>
+                            <div class="rating-container">
+                                <div class="rating-label">
+                                    <span>评分 (1-10分)</span>
+                                    <span class="rating-value" id="participation-score">5</span>
+                                </div>
+                                <input type="range" class="rating-slider" id="participation-rating" min="1" max="10" value="5">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">作业完成</label>
+                            <div class="rating-container">
+                                <div class="rating-label">
+                                    <span>评分 (1-10分)</span>
+                                    <span class="rating-value" id="homework-score">5</span>
+                                </div>
+                                <input type="range" class="rating-slider" id="homework-rating" min="1" max="10" value="5">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">同学合作</label>
+                            <div class="rating-container">
+                                <div class="rating-label">
+                                    <span>评分 (1-10分)</span>
+                                    <span class="rating-value" id="cooperation-score">5</span>
+                                </div>
+                                <input type="range" class="rating-slider" id="cooperation-rating" min="1" max="10" value="5">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">行为规范</label>
+                            <div class="rating-container">
+                                <div class="rating-label">
+                                    <span>评分 (1-10分)</span>
+                                    <span class="rating-value" id="behavior-score">5</span>
+                                </div>
+                                <input type="range" class="rating-slider" id="behavior-rating" min="1" max="10" value="5">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="student-comments">教师评语</label>
+                            <textarea class="form-control" id="student-comments" rows="4" placeholder="请输入对该学生的评价..."></textarea>
+                        </div>
+                        
+                        <button class="btn btn-block" id="save-evaluation">保存评价</button>
+                    </div>
+                    
+                    <div id="no-student-eval-message" class="empty-state">
+                        <i>👤</i>
+                        <h3>请选择一名学生进行评价</h3>
+                        <p>从下拉菜单中选择学生或前往"添加学生"页面录入新学生信息</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 查看画像页面 -->
+            <div id="view-profile" class="page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">学生数字画像</h3>
+                        <select class="form-control" id="student-select" style="width: auto;">
+                            <option value="">选择学生</option>
+                        </select>
+                    </div>
+                    
+                    <div id="profile-content" style="display: none;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <div class="chart-container">
+                                    <canvas id="radar-chart"></canvas>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="chart-container">
+                                    <canvas id="progress-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">学生详细信息</h3>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <h4>基本信息</h4>
+                                    <p><strong>姓名：</strong><span id="profile-name"></span></p>
+                                    <p><strong>学号：</strong><span id="profile-id"></span></p>
+                                    <p><strong>班级：</strong>六(1)班</p>
+                                </div>
+                                <div class="form-group">
+                                    <h4>能力评分</h4>
+                                    <p><strong>学习态度：</strong><span id="profile-attitude"></span></p>
+                                    <p><strong>课堂参与：</strong><span id="profile-participation"></span></p>
+                                    <p><strong>作业完成：</strong><span id="profile-homework"></span></p>
+                                    <p><strong>同学合作：</strong><span id="profile-cooperation"></span></p>
+                                    <p><strong>行为规范：</strong><span id="profile-behavior"></span></p>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <h4>教师评语</h4>
+                                <p id="profile-comments"></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="no-student-message" class="empty-state">
+                        <i>👤</i>
+                        <h3>请选择一名学生查看其数字画像</h3>
+                        <p>从下拉菜单中选择学生或前往"添加学生"页面录入新学生信息</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 学生数据
+        let students = JSON.parse(localStorage.getItem('class6-1-students')) || [];
+        let nextId = students.length > 0 ? Math.max(...students.map(s => parseInt(s.id.substring(1)))) + 1 : 1;
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化导航
+            initNavigation();
+            
+            // 初始化学生表单
+            initStudentForm();
+            
+            // 初始化批量添加功能
+            initBatchAdd();
+            
+            // 初始化学生选择下拉框
+            initStudentSelect();
+            
+            // 初始化班级概览
+            renderStudentGrid();
+            updateStats();
+            
+            // 初始化评价功能
+            initEvaluation();
+            
+            // 初始化导出功能
+            initExport();
+        });
+
+        // 初始化导航
+        function initNavigation() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const pages = document.querySelectorAll('.page');
+            const pageTitle = document.getElementById('page-title');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // 更新活动链接
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 显示对应页面
+                    const pageId = this.getAttribute('data-page');
+                    pages.forEach(page => {
+                        page.classList.remove('active');
+                        if (page.id === pageId) {
+                            page.classList.add('active');
+                        }
+                    });
+                    
+                    // 更新页面标题
+                    updatePageTitle(pageId);
+                    
+                    // 特殊页面初始化
+                    if (pageId === 'add-students') {
+                        renderStudentList();
+                    }
+                });
+            });
+        }
+        
+        // 更新页面标题
+        function updatePageTitle(pageId) {
+            const titles = {
+                'overview': '六(1)班学生概览',
+                'add-students': '添加学生信息',
+                'evaluate': '评价学生表现',
+                'view-profile': '查看学生画像'
+            };
+            
+            document.getElementById('page-title').textContent = titles[pageId] || '六(1)班数字画像';
+        }
+
+        // 初始化学生表单
+        function initStudentForm() {
+            const form = document.getElementById('student-form');
+            
+            // 表单提交
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('student-name').value.trim();
+                if (!name) {
+                    alert('请输入学生姓名');
+                    return;
+                }
+                
+                // 检查姓名是否已存在
+                if (students.some(s => s.name === name)) {
+                    alert('该学生已存在！');
+                    return;
+                }
+                
+                const student = {
+                    id: 'S' + nextId.toString().padStart(3, '0'),
+                    name: name,
+                    class: '六(1)班',
+                    scores: {
+                        attitude: 0,
+                        participation: 0,
+                        homework: 0,
+                        cooperation: 0,
+                        behavior: 0
+                    },
+                    comments: '',
+                    evaluated: false,
+                    history: []
+                };
+                
+                students.push(student);
+                nextId++;
+                
+                // 保存到本地存储
+                localStorage.setItem('class6-1-students', JSON.stringify(students));
+                
+                // 重置表单
+                form.reset();
+                
+                // 更新其他页面
+                renderStudentGrid();
+                initStudentSelect();
+                renderStudentList();
+                updateStats();
+                
+                alert(`学生 ${name} 添加成功！学号: ${student.id}`);
+            });
+        }
+        
+        // 初始化批量添加功能
+        function initBatchAdd() {
+            document.getElementById('batch-add-btn').addEventListener('click', function() {
+                const namesText = document.getElementById('batch-names').value.trim();
+                if (!namesText) {
+                    alert('请输入学生姓名');
+                    return;
+                }
+                
+                const names = namesText.split('\n')
+                    .map(name => name.trim())
+                    .filter(name => name.length > 0);
+                
+                if (names.length === 0) {
+                    alert('请输入有效的学生姓名');
+                    return;
+                }
+                
+                let addedCount = 0;
+                let skippedCount = 0;
+                
+                names.forEach(name => {
+                    // 检查姓名是否已存在
+                    if (students.some(s => s.name === name)) {
+                        skippedCount++;
+                        return;
+                    }
+                    
+                    const student = {
+                        id: 'S' + nextId.toString().padStart(3, '0'),
+                        name: name,
+                        class: '六(1)班',
+                        scores: {
+                            attitude: 0,
+                            participation: 0,
+                            homework: 0,
+                            cooperation: 0,
+                            behavior: 0
+                        },
+                        comments: '',
+                        evaluated: false,
+                        history: []
+                    };
+                    
+                    students.push(student);
+                    nextId++;
+                    addedCount++;
+                });
+                
+                // 保存到本地存储
+                localStorage.setItem('class6-1-students', JSON.stringify(students));
+                
+                // 更新其他页面
+                renderStudentGrid();
+                initStudentSelect();
+                renderStudentList();
+                updateStats();
+                
+                // 清空文本框
+                document.getElementById('batch-names').value = '';
+                
+                alert(`批量添加完成！成功添加 ${addedCount} 名学生，跳过 ${skippedCount} 名已存在的学生。`);
+            });
+        }
+        
+        // 渲染学生列表（在添加学生页面）
+        function renderStudentList() {
+            const container = document.getElementById('student-list');
+            container.innerHTML = '';
+            
+            if (students.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <i>👤</i>
+                        <h3>暂无学生数据</h3>
+                        <p>请使用上方表单添加学生</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            students.forEach(student => {
+                const card = document.createElement('div');
+                card.className = 'student-card';
+                card.innerHTML = `
+                    <div class="student-header">
+                        <div class="student-avatar">${student.name.charAt(0)}</div>
+                        <div class="student-info">
+                            <h3>${student.name}</h3>
+                            <p>${student.id} | ${student.class}</p>
+                        </div>
+                    </div>
+                    <div class="student-stats">
+                        <div class="stat">
+                            <div class="stat-value">${student.evaluated ? '已评' : '未评'}</div>
+                            <div class="stat-label">评价状态</div>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        // 初始化学生选择下拉框
+        function initStudentSelect() {
+            const select = document.getElementById('student-select');
+            const evalSelect = document.getElementById('evaluate-student-select');
+            
+            // 清空现有选项（保留第一个）
+            while (select.children.length > 1) {
+                select.removeChild(select.lastChild);
+            }
+            while (evalSelect.children.length > 1) {
+                evalSelect.removeChild(evalSelect.lastChild);
+            }
+            
+            // 添加学生选项
+            students.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student.id;
+                option.textContent = `${student.name} (${student.id})`;
+                select.appendChild(option);
+                
+                const evalOption = document.createElement('option');
+                evalOption.value = student.id;
+                evalOption.textContent = `${student.name} (${student.id})`;
+                evalSelect.appendChild(evalOption);
+            });
+            
+            // 选择学生事件（查看画像）
+            select.addEventListener('change', function() {
+                const studentId = this.value;
+                if (studentId) {
+                    const student = students.find(s => s.id === studentId);
+                    if (student) {
+                        displayStudentProfile(student);
+                    }
+                } else {
+                    document.getElementById('profile-content').style.display = 'none';
+                    document.getElementById('no-student-message').style.display = 'block';
+                }
+            });
+            
+            // 选择学生事件（评价）
+            evalSelect.addEventListener('change', function() {
+                const studentId = this.value;
+                if (studentId) {
+                    const student = students.find(s => s.id === studentId);
+                    if (student) {
+                        displayStudentForEvaluation(student);
+                    }
+                } else {
+                    document.getElementById('evaluate-content').style.display = 'none';
+                    document.getElementById('no-student-eval-message').style.display = 'block';
+                }
+            });
+        }
+        
+        // 显示学生画像
+        function displayStudentProfile(student) {
+            document.getElementById('profile-content').style.display = 'block';
+            document.getElementById('no-student-message').style.display = 'none';
+            
+            // 更新基本信息
+            document.getElementById('profile-name').textContent = student.name;
+            document.getElementById('profile-id').textContent = student.id;
+            
+            // 更新能力评分
+            document.getElementById('profile-attitude').textContent = student.scores.attitude || '未评价';
+            document.getElementById('profile-participation').textContent = student.scores.participation || '未评价';
+            document.getElementById('profile-homework').textContent = student.scores.homework || '未评价';
+            document.getElementById('profile-cooperation').textContent = student.scores.cooperation || '未评价';
+            document.getElementById('profile-behavior').textContent = student.scores.behavior || '未评价';
+            
+            // 更新评语
+            document.getElementById('profile-comments').textContent = student.comments || '暂无评语';
+            
+            // 绘制雷达图
+            drawRadarChart(student);
+            
+            // 绘制进步图表
+            drawProgressChart(student);
+        }
+        
+        // 显示学生评价表单
+        function displayStudentForEvaluation(student) {
+            document.getElementById('evaluate-content').style.display = 'block';
+            document.getElementById('no-student-eval-message').style.display = 'none';
+            
+            // 设置当前评价的学生ID
+            document.getElementById('evaluate-content').dataset.studentId = student.id;
+            
+            // 如果已有评价，填充数据
+            if (student.evaluated) {
+                document.getElementById('attitude-rating').value = student.scores.attitude;
+                document.getElementById('participation-rating').value = student.scores.participation;
+                document.getElementById('homework-rating').value = student.scores.homework;
+                document.getElementById('cooperation-rating').value = student.scores.cooperation;
+                document.getElementById('behavior-rating').value = student.scores.behavior;
+                document.getElementById('student-comments').value = student.comments;
+                
+                updateEvaluationSliderValues();
+            } else {
+                // 重置表单
+                document.getElementById('attitude-rating').value = 5;
+                document.getElementById('participation-rating').value = 5;
+                document.getElementById('homework-rating').value = 5;
+                document.getElementById('cooperation-rating').value = 5;
+                document.getElementById('behavior-rating').value = 5;
+                document.getElementById('student-comments').value = '';
+                
+                updateEvaluationSliderValues();
+            }
+        }
+        
+        // 初始化评价功能
+        function initEvaluation() {
+            const sliders = document.querySelectorAll('#evaluate-content .rating-slider');
+            
+            // 滑块值更新
+            sliders.forEach(slider => {
+                slider.addEventListener('input', function() {
+                    updateEvaluationSliderValues();
+                });
+            });
+            
+            // 保存评价
+            document.getElementById('save-evaluation').addEventListener('click', function() {
+                const studentId = document.getElementById('evaluate-content').dataset.studentId;
+                if (!studentId) {
+                    alert('请先选择学生');
+                    return;
+                }
+                
+                const student = students.find(s => s.id === studentId);
+                if (!student) {
+                    alert('学生不存在');
+                    return;
+                }
+                
+                // 更新学生数据
+                student.scores.attitude = parseInt(document.getElementById('attitude-rating').value);
+                student.scores.participation = parseInt(document.getElementById('participation-rating').value);
+                student.scores.homework = parseInt(document.getElementById('homework-rating').value);
+                student.scores.cooperation = parseInt(document.getElementById('cooperation-rating').value);
+                student.scores.behavior = parseInt(document.getElementById('behavior-rating').value);
+                student.comments = document.getElementById('student-comments').value;
+                student.evaluated = true;
+                
+                // 添加历史记录
+                const totalScore = Object.values(student.scores).reduce((sum, score) => sum + score, 0);
+                student.history.push({
+                    semester: '2023下',
+                    total: totalScore
+                });
+                
+                // 保存到本地存储
+                localStorage.setItem('class6-1-students', JSON.stringify(students));
+                
+                // 更新其他页面
+                renderStudentGrid();
+                updateStats();
+                
+                alert(`学生 ${student.name} 的评价已保存！`);
+            });
+        }
+        
+        // 更新评价滑块值显示
+        function updateEvaluationSliderValues() {
+            document.getElementById('attitude-score').textContent = document.getElementById('attitude-rating').value;
+            document.getElementById('participation-score').textContent = document.getElementById('participation-rating').value;
+            document.getElementById('homework-score').textContent = document.getElementById('homework-rating').value;
+            document.getElementById('cooperation-score').textContent = document.getElementById('cooperation-rating').value;
+            document.getElementById('behavior-score').textContent = document.getElementById('behavior-rating').value;
+        }
+        
+        // 绘制雷达图
+        function drawRadarChart(student) {
+            const ctx = document.getElementById('radar-chart').getContext('2d');
+            
+            // 如果已有图表实例，先销毁
+            if (window.radarChart) {
+                window.radarChart.destroy();
+            }
+            
+            // 如果学生未评价，显示空图表
+            if (!student.evaluated) {
+                window.radarChart = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['学习态度', '课堂参与', '作业完成', '同学合作', '行为规范'],
+                        datasets: [{
+                            label: '能力评估',
+                            data: [0, 0, 0, 0, 0],
+                            backgroundColor: 'rgba(200, 200, 200, 0.2)',
+                            borderColor: 'rgba(200, 200, 200, 1)',
+                            pointBackgroundColor: 'rgba(200, 200, 200, 1)'
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            r: {
+                                angleLines: {
+                                    display: true
+                                },
+                                suggestedMin: 0,
+                                suggestedMax: 10
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+                return;
+            }
+            
+            window.radarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['学习态度', '课堂参与', '作业完成', '同学合作', '行为规范'],
+                    datasets: [{
+                        label: '能力评估',
+                        data: [
+                            student.scores.attitude,
+                            student.scores.participation,
+                            student.scores.homework,
+                            student.scores.cooperation,
+                            student.scores.behavior
+                        ],
+                        backgroundColor: 'rgba(76, 175, 80, 0.2)',
+                        borderColor: 'rgba(76, 175, 80, 1)',
+                        pointBackgroundColor: 'rgba(76, 175, 80, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(76, 175, 80, 1)'
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 10
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 绘制进步图表
+        function drawProgressChart(student) {
+            const ctx = document.getElementById('progress-chart').getContext('2d');
+            
+            // 如果已有图表实例，先销毁
+            if (window.progressChart) {
+                window.progressChart.destroy();
+            }
+            
+            // 如果学生未评价或没有历史记录，显示空图表
+            if (!student.evaluated || student.history.length === 0) {
+                window.progressChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['暂无数据'],
+                        datasets: [{
+                            label: '总分',
+                            data: [0],
+                            backgroundColor: 'rgba(200, 200, 200, 0.7)'
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 50
+                            }
+                        }
+                    }
+                });
+                return;
+            }
+            
+            const labels = student.history.map(h => h.semester);
+            const data = student.history.map(h => h.total);
+            
+            window.progressChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '总分',
+                        data: data,
+                        backgroundColor: 'rgba(33, 150, 243, 0.7)',
+                        borderColor: 'rgba(33, 150, 243, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 50
+                        }
+                    }
+                }
+            });
+        }
+
+        // 渲染学生网格
+        function renderStudentGrid() {
+            const grid = document.getElementById('student-grid');
+            const sortFilter = document.getElementById('sort-filter').value;
+            
+            // 排序学生
+            let sortedStudents = [...students];
+            if (sortFilter === 'name') {
+                sortedStudents.sort((a, b) => a.name.localeCompare(b.name));
+            } else if (sortFilter === 'score') {
+                sortedStudents.sort((a, b) => {
+                    const totalA = a.evaluated ? Object.values(a.scores).reduce((sum, score) => sum + score, 0) : 0;
+                    const totalB = b.evaluated ? Object.values(b.scores).reduce((sum, score) => sum + score, 0) : 0;
+                    return totalB - totalA;
+                });
+            } else if (sortFilter === 'id') {
+                sortedStudents.sort((a, b) => a.id.localeCompare(b.id));
+            }
+            
+            // 清空网格
+            grid.innerHTML = '';
+            
+            // 如果没有学生，显示空状态
+            if (sortedStudents.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <i>👤</i>
+                        <h3>暂无学生数据</h3>
+                        <p>前往"添加学生"页面录入学生信息</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // 添加学生卡片
+            sortedStudents.forEach(student => {
+                const totalScore = student.evaluated ? 
+                    Object.values(student.scores).reduce((sum, score) => sum + score, 0) : 0;
+                const maxScore = 50;
+                const percentage = student.evaluated ? Math.round((totalScore / maxScore) * 100) : 0;
+                
+                const card = document.createElement('div');
+                card.className = 'student-card';
+                card.innerHTML = `
+                    <div class="student-header">
+                        <div class="student-avatar">${student.name.charAt(0)}</div>
+                        <div class="student-info">
+                            <h3>${student.name}</h3>
+                            <p>${student.id} | ${student.class}</p>
+                        </div>
+                    </div>
+                    <div class="student-stats">
+                        <div class="stat">
+                            <div class="stat-value">${student.evaluated ? totalScore : '未评'}</div>
+                            <div class="stat-label">总分</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">${student.evaluated ? percentage + '%' : '-'}</div>
+                            <div class="stat-label">完成度</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">${student.evaluated ? Math.max(...Object.values(student.scores)) : '-'}</div>
+                            <div class="stat-label">最高分</div>
+                        </div>
+                    </div>
+                `;
+                
+                card.addEventListener('click', function() {
+                    // 切换到查看画像页面
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    document.querySelector('.nav-link[data-page="view-profile"]').classList.add('active');
+                    
+                    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                    document.getElementById('view-profile').classList.add('active');
+                    
+                    updatePageTitle('view-profile');
+                    
+                    // 选择该学生
+                    document.getElementById('student-select').value = student.id;
+                    displayStudentProfile(student);
+                });
+                
+                grid.appendChild(card);
+            });
+            
+            // 添加筛选事件
+            document.getElementById('sort-filter').addEventListener('change', renderStudentGrid);
+        }
+        
+        // 更新统计数据
+        function updateStats() {
+            // 学生总数
+            document.getElementById('total-students').textContent = students.length;
+            
+            // 已评价人数
+            const evaluatedCount = students.filter(s => s.evaluated).length;
+            document.getElementById('evaluated-count').textContent = evaluatedCount;
+            
+            // 计算总分统计
+            const evaluatedStudents = students.filter(s => s.evaluated);
+            if (evaluatedStudents.length > 0) {
+                const totalScores = evaluatedStudents.map(s => 
+                    Object.values(s.scores).reduce((sum, score) => sum + score, 0)
+                );
+                
+                const averageScore = (totalScores.reduce((sum, score) => sum + score, 0) / totalScores.length).toFixed(1);
+                const highestScore = Math.max(...totalScores);
+                
+                document.getElementById('average-score').textContent = averageScore;
+                document.getElementById('top-score').textContent = highestScore;
+            } else {
+                document.getElementById('average-score').textContent = '0';
+                document.getElementById('top-score').textContent = '0';
+            }
+        }
+
+        // 初始化导出功能
+        function initExport() {
+            document.getElementById('export-data').addEventListener('click', function() {
+                // 创建数据副本，避免引用问题
+                const exportData = JSON.parse(JSON.stringify(students));
+                
+                // 创建Blob并下载
+                const dataStr = JSON.stringify(exportData, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                
+                const url = URL.createObjectURL(dataBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = '六(1)班学生数据.json';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                
+                alert('数据导出成功！');
+            });
+        }
+    </script>
+</body>
+</html>
